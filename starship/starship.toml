@@ -1,0 +1,25 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Ubuntu 默认 bash 提示符：user@host:path$
+add_newline = false
+format = '$username$hostname:$directory\$ '
+
+[username]
+show_always = true
+style_user = 'bold green'
+style_root = 'bold green'
+format = '[$user@]($style)'
+disabled = false
+
+[hostname]
+ssh_only = false
+style = 'bold green'
+format = '[$hostname]($style)'
+disabled = false
+
+[directory]
+truncation_length = 0
+truncate_to_repo = false
+use_os_path_sep = false
+style = 'bold blue'
+format = '[$path]($style)'
