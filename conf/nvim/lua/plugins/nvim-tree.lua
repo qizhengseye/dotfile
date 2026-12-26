@@ -29,6 +29,9 @@ return {
       on_attach = on_attach,
       sync_root_with_cwd = true,
       respect_buf_cwd = true,
+      hijack_directories = {
+        auto_open = false,
+      },
       update_focused_file = {
         enable = true,
         update_root = { enable = true },

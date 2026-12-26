@@ -1,90 +1,43 @@
--- Startup UI behavior: open nvim-tree + alpha dashboard when Neovim starts
--- without files or with folders. Also quit when only the tree window remains.
+-- Startup UI behavior: show the alpha dashboard when Neovim starts without
+-- files or with folders. nvim-tree stays closed by default; toggle it with
+-- <leader>e. Also quit when only the tree window remains.
 
 local dashboard = require('config.dashboard')
 
-local function is_tree_buffer(buf)
-  return vim.bo[buf].filetype == 'NvimTree'
-end
-
-local function first_non_tree_window()
-  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    if not is_tree_buffer(vim.api.nvim_win_get_buf(win)) then
-      return win
-    end
-  end
-end
-
-local function find_tree_window()
-  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    if is_tree_buffer(vim.api.nvim_win_get_buf(win)) then
-      return win
-    end
-  end
-end
-
--- Open the dashboard + tree when Neovim starts without files, or with folders.
+-- Open the dashboard when Neovim starts without files, or with folders.
 vim.api.nvim_create_autocmd('VimEnter', {
-  group = vim.api.nvim_create_augroup('start_dashboard_tree', { clear = true }),
+  group = vim.api.nvim_create_augroup('start_dashboard', { clear = true }),
   once = true,
   nested = true,
   callback = function()
     local args = vim.fn.argv()
-    local current_is_tree = vim.bo.filetype == 'NvimTree'
 
-    -- nvim-tree's directory hijack rewrites argv to "NvimTree_1", so treat an
-    -- already-open tree as a folder launch too.
-    local launched_as_folder = current_is_tree or #args == 0
-    if not launched_as_folder then
-      launched_as_folder = true
+    local launch_without_files = #args == 0
+    if not launch_without_files then
+      launch_without_files = true
       for _, arg in ipairs(args) do
         if vim.fn.isdirectory(vim.fn.fnamemodify(arg, ':p')) ~= 1 then
-          launched_as_folder = false
+          launch_without_files = false
           break
         end
       end
     end
-    if not launched_as_folder then
+    if not launch_without_files then
       return
     end
 
-    local target = (not current_is_tree and args[1])
-        and vim.fn.fnamemodify(args[1], ':p')
-      or nil
-
-    -- nvim-tree's directory hijack may already have opened the tree.
-    if not find_tree_window() then
-      local win = vim.api.nvim_get_current_win()
-      pcall(function()
-        local api = require('nvim-tree.api')
-        if target then
-          api.tree.open({ path = target })
-        else
-          api.tree.open()
-        end
-      end)
-      if vim.api.nvim_win_is_valid(win) then
-        vim.api.nvim_set_current_win(win)
-      end
-    end
-
-    local editor = first_non_tree_window()
-    if not editor then
-      vim.cmd('vnew')
-      editor = vim.api.nvim_get_current_win()
-    else
-      vim.api.nvim_set_current_win(editor)
-    end
-
-    if #args == 0 and not current_is_tree then
+    if #args == 0 then
+      -- Reuse the empty startup buffer.
       dashboard.start(true)
-    else
-      local old_buf = vim.api.nvim_get_current_buf()
-      dashboard.start(false)
-      if vim.api.nvim_buf_is_valid(old_buf) and old_buf ~= vim.api.nvim_get_current_buf() then
-        if not is_tree_buffer(old_buf) and not vim.bo[old_buf].modified then
-          vim.api.nvim_set_option_value('buflisted', false, { buf = old_buf })
-        end
+      return
+    end
+
+    -- Replace the directory buffer with a dashboard buffer.
+    local old_buf = vim.api.nvim_get_current_buf()
+    dashboard.start(false)
+    if vim.api.nvim_buf_is_valid(old_buf) and old_buf ~= vim.api.nvim_get_current_buf() then
+      if not vim.bo[old_buf].modified then
+        vim.api.nvim_set_option_value('buflisted', false, { buf = old_buf })
       end
     end
   end,
