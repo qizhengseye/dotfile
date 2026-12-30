@@ -25,6 +25,7 @@ return {
       vim.keymap.set('n', '<C-p>', api.node.open.preview, opts('Preview'))
     end
 
+    local icons = require('config.icon')
     require('nvim-tree').setup({
       on_attach = on_attach,
       sync_root_with_cwd = true,
@@ -45,6 +46,7 @@ return {
         highlight_opened_files = 'name',
         highlight_modified = 'name',
         indent_markers = { enable = true },
+        hidden_display = 'all',
         icons = {
           web_devicons = {
             file = { enable = true, color = true },
@@ -59,6 +61,9 @@ return {
             hidden = false,
             diagnostics = true,
             bookmarks = false,
+          },
+          glyphs = {
+            git = icons.git,
           },
           git_placement = 'after',
           modified_placement = 'after',
