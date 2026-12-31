@@ -35,9 +35,10 @@ return {
       },
       update_focused_file = {
         enable = true,
-        update_root = { enable = true },
+        update_root = { enable = false },
         exclude = function(args)
-          return vim.bo[args.buf].filetype == 'help'
+          local bo = vim.bo[args.buf]
+          return bo.filetype == 'help' or bo.buftype == 'help'
         end,
       },
       view = {
