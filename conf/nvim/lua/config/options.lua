@@ -41,3 +41,31 @@ vim.opt.incsearch = true
 vim.opt.scrolloff = 8
 vim.opt.splitright = true
 vim.opt.splitbelow = true
+
+-- Indentation: spaces by default, with two spaces in Lua files.
+vim.opt.expandtab = true
+vim.opt.tabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.softtabstop = 4
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('coolvim_lua_indent', { clear = true }),
+  pattern = 'lua',
+  callback = function()
+    vim.bo.expandtab = true
+    vim.bo.tabstop = 2
+    vim.bo.shiftwidth = 2
+    vim.bo.softtabstop = 2
+  end,
+})
+
+-- Show whitespace as a dim, vertically centered dot. A terminal has no real
+-- alpha channel, so blend the dot color toward the Normal background instead.
+vim.opt.list = true
+vim.opt.listchars = {
+  space = '·',
+  trail = '·',
+  tab = '> ',
+  nbsp = '+',
+}
+vim.api.nvim_set_hl(0, 'Whitespace', { fg = '#3B4252' })
