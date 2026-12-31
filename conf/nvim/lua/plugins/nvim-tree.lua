@@ -36,6 +36,9 @@ return {
       update_focused_file = {
         enable = true,
         update_root = { enable = true },
+        exclude = function(args)
+          return vim.bo[args.buf].filetype == 'help'
+        end,
       },
       view = {
         width = 36,
